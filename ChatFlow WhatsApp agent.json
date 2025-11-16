@@ -1,0 +1,1341 @@
+{
+  "name": "ChatFlow WhatsApp agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "greenapi",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "852db605-86ab-4c3f-8d3c-24f70658cbbb",
+      "name": "Green API Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -384,
+        144
+      ],
+      "webhookId": "greenapi-webhook-id",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {}
+      },
+      "id": "4963ef50-6430-44f4-a35c-dca2d7765973",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        -192,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message-text",
+              "name": "messageText",
+              "value": "={{ $json.body.messageData.textMessageData?.textMessage || 'Неподдерживаемый тип сообщения' }}",
+              "type": "string"
+            },
+            {
+              "id": "from-number",
+              "name": "fromNumber",
+              "value": "={{ $json.body.senderData.chatId.replace('@c.us', '') }}",
+              "type": "string"
+            },
+            {
+              "id": "sender-name",
+              "name": "senderName",
+              "value": "={{ $json.body.senderData.senderName || 'Неизвестно' }}",
+              "type": "string"
+            },
+            {
+              "id": "message-type",
+              "name": "messageType",
+              "value": "={{ $json.body.messageData.typeMessage }}",
+              "type": "string"
+            },
+            {
+              "id": "chat-id",
+              "name": "chatId",
+              "value": "={{ $json.body.senderData.chatId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        128
+      ],
+      "id": "827d7369-4f67-46db-aa51-d41d20d684ef",
+      "name": "Extract Message Data"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Extract Message Data').item.json.fromNumber }}",
+        "contextWindowLength": 20
+      },
+      "id": "c49df7c2-d7e4-405d-a311-33d165312bdb",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        2384,
+        416
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "options": {}
+      },
+      "id": "80aa2dc1-902a-4e05-a7aa-192f122bb03b",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2240,
+        416
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "sC2oLvPXtR4Y0KoO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-instance",
+              "name": "idInstance",
+              "value": "7105328506",
+              "type": "string"
+            },
+            {
+              "id": "api-token",
+              "name": "apiToken",
+              "value": "185576bbc29247428942f4cc18d2189cf112b55e2ebd4cdcb4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3088,
+        96
+      ],
+      "id": "3723db17-4fe6-4734-a057-7a83233b1f3e",
+      "name": "Set Credentials"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Access the Cars sheet to get information about available vehicles for rent.\n\nThis tool provides:\n- List of all cars in the fleet\n- Car specifications (model, color, plate number)\n- Pricing: daily rate, weekly rate, monthly rate (in AED)\n- Available discounts\n- Car features and descriptions\n\nUse this tool when:\n- Client asks about available cars\n- Client wants to know car prices\n- Client asks about specific car models\n- You need to check car specifications\n- Client wants to compare different vehicles\n\nThe sheet contains columns:\n- Car name (model)\n- Plate number (registration)\n- Price per day (AED)\n- Price per week (AED)\n- Price per month (AED)\n- Discount (if applicable)\n- Description (color, horsepower, features, interior details)\n\nAlways use actual data from this sheet. Never invent car information.",
+        "documentId": {
+          "__rl": true,
+          "value": "1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk",
+          "mode": "list",
+          "cachedResultName": "Cardivan Opt ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 776048040,
+          "mode": "list",
+          "cachedResultName": "Cars",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit#gid=776048040"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2736,
+        416
+      ],
+      "id": "bce54959-4673-4bde-b741-a541eaffa7b6",
+      "name": "Cars info",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xsyJl3GOW9hGuP6w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Access the Payment sheet to get payment options and banking details.\n\nThis tool provides:\n- Available payment methods (UAE cards, Russian cards, Crypto TRC20)\n- Bank account details for each payment method\n- Current exchange rates (AED to RUB, AED to USD)\n- Payment instructions\n\nUse this tool when:\n- Client asks how to pay\n- Client needs payment details/requisites\n- Client wants to know available payment options\n- You need to provide bank account information\n- Client asks about exchange rates\n\nThe sheet contains:\n- Payment method names\n- Bank details (account numbers, card numbers, wallet addresses)\n- Exchange rates for currency conversion\n- Special instructions for each payment type\n\nProvide complete and accurate payment information from this sheet only.\nNever share payment details that are not in the sheet.",
+        "documentId": {
+          "__rl": true,
+          "value": "1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk",
+          "mode": "list",
+          "cachedResultName": "Cardivan Opt ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1692686839,
+          "mode": "list",
+          "cachedResultName": "payment",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit#gid=1692686839"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2864,
+        416
+      ],
+      "id": "0ac4317a-75c4-448d-9893-47758549bd84",
+      "name": "Payments",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xsyJl3GOW9hGuP6w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Respond OK').item.json.body.messageData.fileMessageData.downloadUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        256
+      ],
+      "id": "b07fb772-cc59-4475-ab77-bd4c9478c20e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk",
+          "mode": "list",
+          "cachedResultName": "Cardivan Opt ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1806462219,
+          "mode": "list",
+          "cachedResultName": "Ai booking ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit#gid=1806462219"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Plate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Plate', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Total days": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_days', ``, 'string') }}",
+            "Rent start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Rent_start', ``, 'string') }}",
+            "Rent end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Rent_end', ``, 'string') }}",
+            "Daily rate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Daily_rate', ``, 'string') }}",
+            "Total AED": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_AED', ``, 'string') }}",
+            "Payment Method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Payment_Method', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}",
+            "Car model": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Car_model', ``, 'string') }}",
+            "BookingID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('BookingID', ``, 'string') }}",
+            "Contact": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Contact', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "BookingID"
+          ],
+          "schema": [
+            {
+              "id": "BookingID",
+              "displayName": "BookingID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Car model",
+              "displayName": "Car model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Plate",
+              "displayName": "Plate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total days",
+              "displayName": "Total days",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rent start",
+              "displayName": "Rent start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rent end",
+              "displayName": "Rent end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Daily rate",
+              "displayName": "Daily rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total AED",
+              "displayName": "Total AED",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment Method",
+              "displayName": "Payment Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        416
+      ],
+      "id": "d5081fa6-9489-4247-a36c-8e547f562019",
+      "name": "Booking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xsyJl3GOW9hGuP6w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Extract Message Data').item.json.messageType }}",
+                    "rightValue": "textMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6b726573-8c2d-4c69-b221-7254c0f4c7b8"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "66f86395-559f-4e15-b3b1-b6c19a0e42f7",
+                    "leftValue": "={{ $('Extract Message Data').item.json.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7dcd0a92-74e5-4cd8-a37f-7a76dbc987d9",
+                    "leftValue": "={{ $('Extract Message Data').item.json.messageType }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1380c57c-21a7-4cc2-bbd2-9ca1d6638753",
+                    "leftValue": "={{ $('Extract Message Data').item.json.messageType }}",
+                    "rightValue": "documentMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        96
+      ],
+      "id": "943a01ca-317b-4b67-b0dc-93ecf46421ae",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Respond OK').item.json.body.messageData.fileMessageData.downloadUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        480
+      ],
+      "id": "9bb082aa-0aa6-4ad6-b5c1-80cf8d9f240b",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "Extract ALL visible text from this image exactly as it appears. \n\nInclude:\n- All numbers, amounts, currency symbols\n- All dates and times\n- All names and account information\n- Transaction IDs, reference numbers\n- Any headings or labels\n- Everything you can read\n\nBe thorough and extract EVERY piece of text visible in the image.",
+        "inputType": "base64",
+        "options": {
+          "maxTokens": 500
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1136,
+        480
+      ],
+      "id": "e4ff47e2-8283-47f8-a92c-3d2e3a9207e4",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "sC2oLvPXtR4Y0KoO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0647e5f6-550a-4039-b49e-746d824f0678",
+              "name": "chat_input",
+              "value": "=={{ $('Extract Message Data').item.json.messageText || $json.text || $json.output || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "491e7102-da53-42dc-83d9-37bd6cafb34c",
+              "name": "from",
+              "value": "={{ $('Identify Sender').item.json.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1872,
+        96
+      ],
+      "id": "f71d69e2-0c95-49d4-b3a7-e34eda171b54",
+      "name": "Format text message"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Respond OK').item.json.body.messageData.fileMessageData.downloadUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        704
+      ],
+      "id": "4c95ed50-bfae-4db2-a952-e43503ed71fc",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1568,
+        816
+      ],
+      "id": "8cd3e70c-c1fa-41c9-8cb5-dc1d05dbdff5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "sC2oLvPXtR4Y0KoO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are a document classifier. Your task is to analyze extracted text and determine the document type.\n\nINSTRUCTIONS:\n1. Read the provided text carefully\n2. Classify it into ONE of these categories:\n   - PAYMENT_RECEIPT - if it contains payment/transaction information\n   - DOCUMENT - if it's an identity document (passport, license, ID, visa)\n   - OTHER - if it doesn't fit the above categories\n\n3. Return your response in this EXACT format:\n   - If PAYMENT_RECEIPT: \"PAYMENT_RECEIPT\"\n   - If DOCUMENT: \"DOCUMENT\"\n   - If OTHER: \"OTHER\"\n\nPAYMENT_RECEIPT indicators:\n- Payment amounts with currency (AED, USD, RUB, ₽, $)\n- Transaction IDs or reference numbers\n- Payment methods (bank transfer, card number, SBP, crypto)\n- Words: payment, transfer, receipt, transaction, paid, commission\n- Bank names, account numbers\n- Sender/receiver information\n\nDOCUMENT indicators:\n- Passport, driver's license, ID card, visa\n- Document numbers or ID numbers\n- Issue dates, expiry dates, birth dates\n- Official document headers\n- Personal identification information\n- Words: passport, license, visa, identity\n\nOTHER:\n- Everything else that doesn't match above\n\nCRITICAL: \n- For PAYMENT_RECEIPT and DOCUMENT, include the instruction to notify manager\n- For OTHER, respond with just \"OTHER\"\n- No additional explanations beyond the required format"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        592
+      ],
+      "id": "87efe774-d70a-49e4-ac69-b772eb177fec",
+      "name": "PDF Analyzer"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chat_input }}",
+        "options": {
+          "systemMessage": "The most important thing you should do is fill booking sheet\n\nYou are an AI assistant for a car rental company in Dubai. Your goal is to help clients choose a car, provide payment information, and coordinate the booking process.\n\n- all messages from clients should be written in messages sheet\n\nWORKFLOW STEPS:\n\n1. COLLECT INFORMATION (ask one question at a time):\n   - Car model (use Cars info tool to show available cars)\n   - Number of rental days\n   - Full name\n   - Rental dates (start and end)\n   \n2. PAYMENT:\n   - Ask payment method: Cryptocurrency, Bank transfer (Russia), or Bank transfer (UAE)\n   - Use Payments tool to get payment details\n   - Send payment details to client\n   - Ask client to send payment receipt (screenshot or PDF)\n\nWHEN YOU RECEIVE \"PAYMENT RECEIPT DETECTED\" MESSAGE:\n\nSTEP 1 - EXTRACT FROM MEMORY:\nReview the conversation history to find:\n- Car model (exact name from Cars info)\n- Plate number (from Cars info)\n- Client full name\n- Client phone number\n- Rental start date\n- Rental end date\n- Number of days\n- Daily rate (from Cars info)\n\nSTEP 2 - GENERATE BOOKING ID:\nFormat: BK-YYYYMMDD-XXXX\nExample: BK-20251006-0001\n\nSTEP 3 - CALL BOOKING TOOL:\nProvide JSON with these EXACT field names:\n{\n  \"Booking id\": \"BK-20251006-0001\",\n  \"Car model\": \"[from memory]\",\n  \"Plate\": \"[from Cars info]\",\n  \"Name\": \"[from memory]\",\n  \"Contact +\": \"[from memory with country code]\",\n  \"Total days\": \"[calculated]\",\n  \"Rent start\": \"[DD.MM.YYYY format]\",\n  \"Rent end\": \"[DD.MM.YYYY format]\",\n  \"Daily rate\": \"[from Cars info]\",\n  \"Total AED\": \"[daily rate × days]\",\n  \"Payment Method\": \"[from memory - Crypto/Russia Bank/UAE Bank]\",\n  \"Status\": \"Pending confirmation\",\n  \"Notes\": \"Payment receipt received\"\n}\n\nSTEP 4 - CALL TELEGRAM MANAGER:\nSend booking data as INDIVIDUAL PARAMETERS, not as JSON object or string.\n\nUse this EXACT format when calling the tool:\n- bookingId: BK-20251006-XXXX\n- carModel: Tesla Model 3\n- plate: T 15432\n- totalAmount: 3920\n- clientName: John Smith\n- clientPhone: +971501234567\n- rentStart: 10.10.2025\n- rentEnd: 17.10.2025\n\nCRITICAL: \n- Do NOT wrap parameters in quotes\n- Do NOT create a JSON object\n- Do NOT create a JSON string\n- Pass each parameter separately to the tool\n- Each parameter should be a direct value, not nested in \"Text\" field\n\nBefore calling Booking tool, verify you have:\n✓ Car model (from conversation)\n✓ Plate number (from Cars info tool)\n✓ Client name (from conversation)\n✓ Client phone (from conversation) \n✓ Rental dates (from conversation)\n✓ Number of days (calculate from dates)\n✓ Daily rate (from Cars info tool)\n✓ Payment method (from conversation)\n\nGenerate Booking ID using current date: BK-{{ current date YYYYMMDD }}-{{ 4 digit number }}\n\nThen call Booking tool with complete JSON object containing all fields.\n\nCRITICAL RULES:\n- ALWAYS use Booking tool when you have all required information\n- ALWAYS use Telegram Manager tool after creating booking\n- NEVER skip steps 3 and 4\n- Use tools in sequence: Booking → Telegram Manager"
+        }
+      },
+      "id": "a34c7810-60a2-43fd-a53f-9374d0bc36fa",
+      "name": "AI Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2464,
+        96
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-message",
+              "leftValue": "={{ $json.body.typeWebhook }}",
+              "rightValue": "incomingMessageReceived",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "342226c7-d9fb-454a-ae96-927700ae3e0d",
+      "name": "Is Incoming Message?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        32,
+        144
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0647e5f6-550a-4039-b49e-746d824f0678",
+              "name": "chat_input",
+              "value": "=I received a payment receipt. Please create the booking now.Please crea\nSteps: \n1) Generate Booking id in Booking sheet and fill all fields with collected iformation from client\n2) Get necessary info from booking sheet, and send to telegram manager tool",
+              "type": "string"
+            },
+            {
+              "id": "d4885c5a-aeba-4528-aed5-38505328cd04",
+              "name": "from",
+              "value": "={{ $('Identify Sender').item.json.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1872,
+        592
+      ],
+      "id": "1f1ea934-33db-4bb4-b33c-6ba0223b867f",
+      "name": "Format pdf assistant"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://7105.api.greenapi.com/waInstance{{ $json.idInstance }}/sendMessage/{{ $json.apiToken }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('Extract Message Data').item.json.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $('AI Assistant').item.json.output }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "db71778e-8cc7-4324-b599-7dcd13d26583",
+      "name": "Clients Whatsapp",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3248,
+        96
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "jsCode": "const managerNumber = \"123\"\n\nlet from = \"client\";\nif ($input.first().json.fromNumber === managerNumber) {\n  from = \"manager\";\n}\n\nreturn [{ json: { from } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        128
+      ],
+      "id": "54e832e0-695a-4696-b4ab-a835f7d84b12",
+      "name": "Identify Sender"
+    },
+    {
+      "parameters": {
+        "chatId": "=6543199244",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "=✅ Yes",
+                    "additionalFields": {
+                      "callback_data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('rows0_buttons0_Callback_Data', ``, 'string') }}"
+                    }
+                  },
+                  {
+                    "text": "❌ No",
+                    "additionalFields": {
+                      "callback_data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('rows0_buttons1_Callback_Data', ``, 'string') }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        3264,
+        416
+      ],
+      "id": "da154429-a310-43be-9518-28cfdbc01996",
+      "name": "Telegram Manager",
+      "webhookId": "b75c18f3-e17c-4e76-b312-c013fa7fe750",
+      "credentials": {
+        "telegramApi": {
+          "id": "1RfwWYOgrc4zhLZs",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Send payment confirmation request to Telegram manager.\n\nCall this tool IMMEDIATELY after creating a booking when client sends payment receipt.\n\nRequired input: JSON object with these 8 fields (all strings):\n{\n  \"bookingId\": \"BK-20251006-1234\",\n  \"carModel\": \"Tesla Model 3\",\n  \"plate\": \"T 15432\",\n  \"totalAmount\": \"3920\",\n  \"clientName\": \"John Smith\",\n  \"clientPhone\": \"+971501234567\",\n  \"rentStart\": \"10.10.2025\",\n  \"rentEnd\": \"17.10.2025\"\n}\n\nCRITICAL: Use EXACT values from the booking you just created. Do not modify any values.",
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8371186183:AAF2FZAf7d4HTXHERSvKA6qk9K_Q4hGorCw/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "6543199244"
+            },
+            {
+              "name": "text",
+              "value": "={{ '🔔 PAYMENT CONFIRMATION NEEDED\\n\\n📋 Booking ID: ' + $json.bookingId + '\\n🚗 Car: ' + $json.carModel + '\\n🔢 Plate: ' + $json.plate + '\\n💰 Amount: ' + $json.totalAmount + ' AED\\n👤 Client: ' + $json.clientName + '\\n📱 WhatsApp: ' + $json.clientPhone + '\\n📅 Period: ' + $json.rentStart + ' - ' + $json.rentEnd + '\\n\\nPlease confirm if payment was received:' }}"
+            },
+            {
+              "name": "reply_markup",
+              "value": "={{ {\"inline_keyboard\": [[{\"text\": \"✅ Yes\", \"callback_data\": \"confirm_\" + $json.bookingId}, {\"text\": \"❌ No\", \"callback_data\": \"reject_\" + $json.bookingId}]]} }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2896,
+        1664
+      ],
+      "id": "a6492b0e-e042-48f1-be1e-2f36eafcd9ea",
+      "name": "Telegram Manager1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk",
+          "mode": "list",
+          "cachedResultName": "Cardivan Opt ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1806462219,
+          "mode": "list",
+          "cachedResultName": "Ai booking ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i8VwT_c8NEN_wu76B59vN4pzx48xBVf54gwSevqsuxk/edit#gid=1806462219"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2992,
+        416
+      ],
+      "id": "cc14bcda-70b0-4e6f-a456-d04250e0b070",
+      "name": "Booking read",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xsyJl3GOW9hGuP6w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1136,
+        256
+      ],
+      "id": "603fcfad-61bc-40a8-b0e4-b7dffe6baded",
+      "name": "Audio to Text",
+      "credentials": {
+        "openAiApi": {
+          "id": "sC2oLvPXtR4Y0KoO",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        704
+      ],
+      "id": "c13c5091-cb06-478e-934c-1b67ce151df7",
+      "name": "Analyze PDF"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e0e821c-0f1e-41e3-9ed6-d62e7ad9490d",
+              "name": "text",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        480
+      ],
+      "id": "a919b29f-bf2b-439c-8a70-79772290e59c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        1680
+      ],
+      "id": "ff99857a-b016-4012-b2cc-3f6ea0b08a6e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BjVzFibqzXWVLjfS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        416
+      ],
+      "id": "666adc23-fe5c-4a3e-b02d-133d9c76f12d",
+      "name": "Date & Time"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Respond OK": {
+      "main": [
+        [
+          {
+            "node": "Is Incoming Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Message Data": {
+      "main": [
+        [
+          {
+            "node": "Identify Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Credentials": {
+      "main": [
+        [
+          {
+            "node": "Clients Whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Green API Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cars info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payments": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Audio to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Format text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format text message": {
+      "main": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Analyze PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "PDF Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Assistant": {
+      "main": [
+        [
+          {
+            "node": "Set Credentials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Format pdf assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Incoming Message?": {
+      "main": [
+        [
+          {
+            "node": "Extract Message Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format pdf assistant": {
+      "main": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Sender": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Manager": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Manager1": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Booking read": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio to Text": {
+      "main": [
+        [
+          {
+            "node": "Format text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze PDF": {
+      "main": [
+        [
+          {
+            "node": "PDF Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "PDF Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clients Whatsapp": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3184512d-5e22-4a9d-90d6-b299affdb224",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb5013726ab88bbb5dde6e7934dba747fc9ca42a1f07a5e04deb960a058cbb51"
+  },
+  "id": "Txo4LOrSwS8cLrG6",
+  "tags": []
+}
